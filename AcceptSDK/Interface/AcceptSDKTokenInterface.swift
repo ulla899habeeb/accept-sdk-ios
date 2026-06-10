@@ -33,16 +33,29 @@ class AcceptSDKTokenInterface: AcceptSDKBaseInterface {
         })
     }
     
-    fileprivate func handleResponse(_ response:Dictionary<String, AnyObject>,successHandler:(_ isSuccess:Bool)->(),failureHandler:(_ isSuccess:Bool)->()) {
-        let messagesDict = response[AcceptSDKResponse.kMessagesKey]
-        let statusCode = messagesDict![AcceptSDKResponse.kResultCodeKey] as? String
-        if  statusCode == AcceptSDKResponse.kResultCodeOkValueKey {
+    func handleResponse(_ response:Dictionary<String, AnyObject>,successHandler:(_ isSuccess:Bool)->(),failureHandler:(_ isSuccess:Bool)->()) {
+        guard let messagesDict = response[AcceptSDKResponse.kMessagesKey] as? Dictionary<String, AnyObject> else {
+            // Invalid response format - messages key is missing or not a dictionary
+            print("error handling missing!!!")
+            failureHandler(false)
+            return
+        }
+        
+        guard let statusCode = messagesDict[AcceptSDKResponse.kResultCodeKey] as? String else {
+            // Invalid response format - result code is missing or not a string
+            print("error handling missing!!!")
+            failureHandler(false)
+            return
+        }
+        
+        if statusCode == AcceptSDKResponse.kResultCodeOkValueKey {
             successHandler(true)
         } else if statusCode == AcceptSDKResponse.kResultCodeErrorValueKey {
             failureHandler(false)
         } else {
             //some thing is missing!
             print("error handling missing!!!")
+            failureHandler(false)
         }
     }
 
